@@ -1,0 +1,29 @@
+node_modules/
+dist/
+tmp/
+.aws-sam/
+.nx/
+*.js.map
+*.d.ts
+
+# SAM build artifacts
+.aws-sam/
+packaged.yaml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+*.env.json
+
+# pnpm
+pnpm-debug.log

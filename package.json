@@ -1,0 +1,70 @@
+{
+  "name": "@stit/monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "build:all": "nx run-many -t build",
+    "test:all": "nx run-many -t test",
+    "lint:all": "nx run-many -t lint",
+    "affected:build": "nx affected -t build",
+    "affected:test": "nx affected -t test",
+    "affected:lint": "nx affected -t lint",
+    "affected:deploy": "nx affected -t deploy",
+    "sam:build": "sam build",
+    "sam:deploy:dev": "sam deploy --config-env dev",
+    "sam:deploy:prod": "sam deploy --config-env prod",
+    "sam:sync": "sam sync --watch --config-env dev",
+    "sam:validate": "sam validate --lint",
+    "generate:service": "nx g ./tools:service",
+    "generate:lib": "nx g ./tools:lib",
+    "graph": "nx graph",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@aws-lambda-powertools/logger": "^2.32.0",
+    "@aws-sdk/client-dynamodb": "^3.1018.0",
+    "@aws-sdk/client-ses": "^3.1023.0",
+    "@aws-sdk/lib-dynamodb": "^3.1018.0",
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
+    "@eslint/js": "^10.0.1",
+    "@nx/devkit": "^22.6.2",
+    "@nx/esbuild": "^22.6.2",
+    "@nx/eslint": "^22.6.2",
+    "@nx/eslint-plugin": "^22.6.2",
+    "@nx/js": "^22.6.2",
+    "@nx/node": "^22.6.2",
+    "@nx/plugin": "^22.6.2",
+    "@nx/vite": "^22.6.2",
+    "@swc-node/register": "^1.11.1",
+    "@swc/core": "^1.15.21",
+    "@types/aws-lambda": "^8.10.161",
+    "@types/node": "^25.5.0",
+    "@types/uuid": "^11.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.57.2",
+    "@typescript-eslint/parser": "^8.57.2",
+    "esbuild": "^0.27.4",
+    "eslint": "^10.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "nx": "^22.6.2",
+    "prettier": "^3.8.1",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.57.2",
+    "uuid": "^13.0.0",
+    "vitest": "^4.1.2"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,yaml,yml}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "stit-monorepo"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM CAPABILITY_AUTO_EXPAND"
+confirm_changeset = true
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[dev.deploy.parameters]
+stack_name = "stit-monorepo-dev"
+parameter_overrides = "Environment=dev ProjectName=stit"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM CAPABILITY_AUTO_EXPAND"
+confirm_changeset = false
+region = "us-east-1"
+tags = "Project=personal-site-caio-paulista Environment=dev Owner=caio-paulista ManagedBy=sam"
+
+[prod.deploy.parameters]
+stack_name = "stit-monorepo-prod"
+parameter_overrides = "Environment=prod ProjectName=stit"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM CAPABILITY_AUTO_EXPAND"
+confirm_changeset = true
+region = "us-east-1"
+tags = "Project=personal-site-caio-paulista Environment=prod Owner=caio-paulista ManagedBy=sam"

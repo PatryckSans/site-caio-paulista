@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "id": "service",
+  "title": "Generate a SAM microservice",
+  "type": "object",
+  "properties": {
+    "resource": {
+      "type": "string",
+      "description": "Resource name (e.g., user, order, product)",
+      "x-prompt": "What resource does this service operate on? (e.g., user, order)"
+    },
+    "action": {
+      "type": "string",
+      "description": "CRUD action",
+      "enum": ["list", "get", "create", "update", "delete", "custom"],
+      "x-prompt": {
+        "message": "What action does this service perform?",
+        "type": "list",
+        "items": [
+          { "value": "list", "label": "list — GET /{resource} — returns array" },
+          { "value": "get", "label": "get — GET /{resource}/{id} — returns one" },
+          { "value": "create", "label": "create — POST /{resource} — creates from body" },
+          { "value": "update", "label": "update — PUT /{resource}/{id} — updates from body" },
+          { "value": "delete", "label": "delete — DELETE /{resource}/{id} — deletes by id" },
+          { "value": "custom", "label": "custom — custom action (hello handler)" }
+        ]
+      }
+    },
+    "name": {
+      "type": "string",
+      "description": "Override service name (default: {resource}-{action})"
+    }
+  },
+  "required": ["resource", "action"]
+}

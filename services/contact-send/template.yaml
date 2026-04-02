@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Contact Send — Lambda + API Gateway for contact form email via SES
+
+Parameters:
+  Environment:
+    Type: String
+  ProjectName:
+    Type: String
+  ToEmail:
+    Type: String
+  FromEmail:
+    Type: String
+
+Resources:
+  ContactSendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${ProjectName}-contact-send-${Environment}'
+      Handler: index.handler
+      CodeUri: dist/services/contact-send
+      Runtime: nodejs20.x
+      Architectures:
+        - x86_64
+      Policies:
+        - SESCrudPolicy:
+            IdentityName: !Ref FromEmail
+      Environment:
+        Variables:
+          TO_EMAIL: !Ref ToEmail
+          FROM_EMAIL: !Ref FromEmail
+      Events:
+        PostContact:
+          Type: Api
+          Properties:
+            Path: /contact
+            Method: POST
+            RestApiId: !Ref ContactApi
+        OptionsContact:
+          Type: Api
+          Properties:
+            Path: /contact
+            Method: OPTIONS
+            RestApiId: !Ref ContactApi
+
+  ContactApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub '${ProjectName}-contact-api-${Environment}'
+      StageName: !Ref Environment
+
+Outputs:
+  ContactApiUrl:
+    Description: Contact form API endpoint
+    Value: !Sub 'https://${ContactApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}/contact'

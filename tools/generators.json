@@ -1,0 +1,14 @@
+{
+  "generators": {
+    "service": {
+      "factory": "./generators/service/index",
+      "schema": "./generators/service/schema.json",
+      "description": "Generate a SAM microservice (asks resource + action, scaffolds action-specific handler)"
+    },
+    "lib": {
+      "factory": "./generators/lib/index",
+      "schema": "./generators/lib/schema.json",
+      "description": "Generate a new shared library with tsconfig alias"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'product-update service — update product'
+
+Parameters:
+  Environment:
+    Type: String
+  ProjectName:
+    Type: String
+  TableName:
+    Type: String
+
+Resources:
+  ProductUpdateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${ProjectName}-product-update-${Environment}'
+      CodeUri: dist/services/product-update
+      Handler: index.handler
+      Runtime: nodejs20.x
+      Architectures:
+        - x86_64
+      Environment:
+        Variables:
+          ENVIRONMENT: !Ref Environment
+          SERVICE_NAME: product-update
+          TABLE_NAME: !Ref TableName
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !Sub 'arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${TableName}'
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /product/{id}
+            Method: put
+
+Outputs:
+  ProductUpdateFunctionArn:
+    Description: 'product-update Lambda ARN'
+    Value: !GetAtt ProductUpdateFunction.Arn

@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'product-list service — list product'
+
+Parameters:
+  Environment:
+    Type: String
+  ProjectName:
+    Type: String
+  TableName:
+    Type: String
+
+Resources:
+  ProductListFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${ProjectName}-product-list-${Environment}'
+      CodeUri: dist/services/product-list
+      Handler: index.handler
+      Runtime: nodejs20.x
+      Architectures:
+        - x86_64
+      Environment:
+        Variables:
+          ENVIRONMENT: !Ref Environment
+          SERVICE_NAME: product-list
+          TABLE_NAME: !Ref TableName
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: dynamodb:Scan
+              Resource: !Sub 'arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${TableName}'
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /product
+            Method: get
+
+Outputs:
+  ProductListFunctionArn:
+    Description: 'product-list Lambda ARN'
+    Value: !GetAtt ProductListFunction.Arn

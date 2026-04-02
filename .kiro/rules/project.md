@@ -1,0 +1,7 @@
+- Always read `contexts/` folder before making changes to understand the project
+- Follow naming conventions defined in `contexts/guidelines.md`
+- Services cannot import from other services — only from shared libs in `libs/`
+- Use shared lib helpers in all Lambda handlers
+- Generate new services with `pnpm generate:service --name=<name>` — never create manually
+- Keep Lambda handlers minimal — extract business logic into separate files
+- Never commit secrets, tokens, or .env files

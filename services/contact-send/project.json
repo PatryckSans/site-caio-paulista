@@ -1,0 +1,34 @@
+{
+  "name": "contact-send",
+  "tags": ["scope:service", "type:app"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/services/contact-send",
+        "main": "services/contact-send/src/index.ts",
+        "tsConfig": "services/contact-send/tsconfig.lib.json",
+        "platform": "node",
+        "format": ["cjs"],
+        "bundle": true,
+        "external": ["@aws-sdk/*"]
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config vitest.config.ts services/contact-send",
+        "cwd": "."
+      }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "echo 'Deploy via: pnpm sam:deploy:dev (deploys full nested stack)'",
+        "cwd": "."
+      }
+    }
+  }
+}

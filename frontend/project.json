@@ -1,0 +1,40 @@
+{
+  "name": "frontend",
+  "tags": ["scope:frontend", "type:app"],
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm vite",
+        "cwd": "frontend"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "command": "pnpm vite build",
+        "cwd": "frontend"
+      }
+    },
+    "preview": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm vite preview",
+        "cwd": "frontend"
+      }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "commands": [
+          "aws s3 sync frontend/dist s3://stit-frontend-{args.env} --delete",
+          "aws cloudfront create-invalidation --distribution-id {args.distId} --paths '/*'"
+        ],
+        "cwd": ".",
+        "parallel": false
+      }
+    }
+  }
+}

@@ -1,0 +1,225 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  STIT Monorepo — Root stack with nested service stacks.
+  Generated services are added below as AWS::Serverless::Application resources.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, hml, prod]
+  ProjectName:
+    Type: String
+    Default: stit
+  ContactToEmail:
+    Type: String
+    Default: caio.paulista@outlook.com
+  ContactFromEmail:
+    Type: String
+    Default: caio.paulista@outlook.com
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 256
+    Runtime: nodejs20.x
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
+        PROJECT_NAME: !Ref ProjectName
+    Tags:
+      Project: personal-site-caio-paulista
+      Environment: !Ref Environment
+      Owner: caio-paulista
+      ManagedBy: sam
+
+# ============================================================
+# Shared resources
+# ============================================================
+Resources:
+  ProductTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-products-${Environment}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      Tags:
+        - Key: Project
+          Value: personal-site-caio-paulista
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Owner
+          Value: caio-paulista
+        - Key: ManagedBy
+          Value: sam
+
+  # ============================================================
+  # Frontend — S3 + CloudFront
+  # ============================================================
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${ProjectName}-frontend-${Environment}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Project
+          Value: personal-site-caio-paulista
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Owner
+          Value: caio-paulista
+        - Key: ManagedBy
+          Value: sam
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Statement:
+          - Sid: AllowCloudFrontOAC
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${FrontendBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}'
+
+  FrontendOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${ProjectName}-frontend-oac-${Environment}'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: S3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !Ref FrontendOAC
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6  # CachingOptimized
+          Compress: true
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+        PriceClass: PriceClass_100
+      Tags:
+        - Key: Project
+          Value: personal-site-caio-paulista
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Owner
+          Value: caio-paulista
+        - Key: ManagedBy
+          Value: sam
+
+  # ============================================================
+  # SES Email Identity
+  # ============================================================
+  SESEmailIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref ContactFromEmail
+
+  # ============================================================
+  # Nested service stacks
+  # ============================================================
+  ProductListService:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: services/product-list/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        ProjectName: !Ref ProjectName
+        TableName: !Ref ProductTable
+  ProductGetService:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: services/product-get/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        ProjectName: !Ref ProjectName
+        TableName: !Ref ProductTable
+  ProductCreateService:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: services/product-create/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        ProjectName: !Ref ProjectName
+        TableName: !Ref ProductTable
+  ProductUpdateService:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: services/product-update/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        ProjectName: !Ref ProjectName
+        TableName: !Ref ProductTable
+  ProductDeleteService:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: services/product-delete/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        ProjectName: !Ref ProjectName
+        TableName: !Ref ProductTable
+  ContactSendService:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: services/contact-send/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        ProjectName: !Ref ProjectName
+        ToEmail: !Ref ContactToEmail
+        FromEmail: !Ref ContactFromEmail
+
+Outputs:
+  Environment:
+    Description: Current deployment environment
+    Value: !Ref Environment
+  ProductTableName:
+    Description: DynamoDB table name
+    Value: !Ref ProductTable
+  FrontendBucketName:
+    Description: S3 bucket for frontend
+    Value: !Ref FrontendBucket
+  FrontendDistributionId:
+    Description: CloudFront distribution ID
+    Value: !Ref FrontendDistribution
+  FrontendUrl:
+    Description: CloudFront URL
+    Value: !Sub 'https://${FrontendDistribution.DomainName}'
+  ContactApiUrl:
+    Description: Contact form API URL
+    Value: !GetAtt ContactSendService.Outputs.ContactApiUrl

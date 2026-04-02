@@ -1,0 +1,2 @@
+bash tools/scripts/check-secrets.sh
+npx lint-staged
